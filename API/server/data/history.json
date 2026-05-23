@@ -1,0 +1,16 @@
+[
+  {
+    "id": "1779528525317",
+    "userId": "guest-user",
+    "disease": "Drought Stress",
+    "severity": "High",
+    "confidence": "85%",
+    "healthScore": 25,
+    "treatments": {
+      "organic": "Deep irrigation to increase soil moisture, application of organic mulch to retain moisture",
+      "inorganic": "Installation of drip irrigation system, use of hydrogels to improve water holding capacity",
+      "chemical": "Application of antitranspirants to reduce water loss"
+    },
+    "scannedAt": "2026-05-23T09:28:45.317Z"
+  }
+]
