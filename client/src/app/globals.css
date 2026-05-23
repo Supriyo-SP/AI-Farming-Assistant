@@ -7,6 +7,19 @@
   --color-soft-green-bg: #f3f8f2;
   --color-border-green: #dbe7d8;
   --color-gray-text: #6b7280;
+
+  --color-primary: #22c55e;
+  --color-primary-dark: #14532d;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #f3f8f2;
+  --color-card: #ffffff;
+  --color-border: #dbe7d8;
+  --color-muted-foreground: #6b7280;
+  --color-accent: #e8f5e9;
+  --color-weather: #0ea5e9;
+  
+  --shadow-soft: 0 4px 30px rgba(0, 0, 0, 0.05);
+  --shadow-lift: 0 10px 40px rgba(0, 0, 0, 0.1);
 }
 
 body {
