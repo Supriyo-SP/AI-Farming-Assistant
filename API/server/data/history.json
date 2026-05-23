@@ -12,5 +12,19 @@
       "chemical": "Application of antitranspirants to reduce water loss"
     },
     "scannedAt": "2026-05-23T09:28:45.317Z"
+  },
+  {
+    "id": "1779530678138",
+    "userId": "guest-user",
+    "disease": "Drought Stress",
+    "severity": "High",
+    "confidence": "85%",
+    "healthScore": 25,
+    "treatments": {
+      "organic": "Apply mulch or compost to retain soil moisture, use drip irrigation to reduce evaporation",
+      "inorganic": "Use irrigation systems to provide supplemental water, fertigate with nitrogen and potassium to promote drought tolerance",
+      "chemical": "Apply abscisic acid or other drought stress mitigants"
+    },
+    "scannedAt": "2026-05-23T10:04:38.138Z"
   }
 ]
