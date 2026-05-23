@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary-green: #16A34A;
+  --color-light-green: #DCFCE7;
+  --color-dark-green: #166534;
+  --color-soft-bg: #F0FDF4;
+}
+
+body {
+  background-color: var(--color-soft-bg);
+  color: #1a202c;
+  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+.glassmorphism {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+.gradient-text {
+  background: linear-gradient(to right, #16A34A, #34D399);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}

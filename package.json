@@ -1,0 +1,15 @@
+{
+  "name": "ai-farming-assistant",
+  "version": "1.0.0",
+  "description": "AI-Powered Agriculture Web Application",
+  "main": "index.js",
+  "scripts": {
+    "client": "cd client && npm run dev",
+    "server": "cd server && npm run dev",
+    "predev": "node scripts/clear-ports.js",
+    "dev": "concurrently \"npm run server\" \"npm run client\""
+  },
+  "dependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
