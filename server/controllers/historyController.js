@@ -1,5 +1,38 @@
-const ScanHistory = require('../models/ScanHistory');
+const fs = require('fs');
+const path = require('path');
 const groqService = require('../services/groqService');
+
+const dataDir = path.join(__dirname, '../data');
+const dataPath = path.join(dataDir, 'history.json');
+
+// Ensure data directory exists
+if (!fs.existsSync(dataDir)) {
+  fs.mkdirSync(dataDir, { recursive: true });
+}
+
+// Helper to get history
+const getHistoryData = () => {
+  try {
+    if (!fs.existsSync(dataPath)) {
+      fs.writeFileSync(dataPath, '[]');
+      return [];
+    }
+    const data = fs.readFileSync(dataPath, 'utf8');
+    return JSON.parse(data);
+  } catch (error) {
+    console.error('Error reading history data:', error);
+    return [];
+  }
+};
+
+// Helper to save history
+const saveHistoryData = (data) => {
+  try {
+    fs.writeFileSync(dataPath, JSON.stringify(data, null, 2));
+  } catch (error) {
+    console.error('Error writing history data:', error);
+  }
+};
 
 // Save a new scan result
 exports.saveScan = async (req, res, next) => {
@@ -15,70 +48,73 @@ exports.saveScan = async (req, res, next) => {
       else healthScore = 50; // default unknown severity
     }
 
-    const scan = new ScanHistory({
-      userId: 'guest-user', // Mock user for now
+    const newScan = {
+      id: Date.now().toString(),
+      userId: 'guest-user',
       disease: disease || 'Unknown',
       severity: severity || 'None',
-      confidence: confidence || 'Unknown',
+      confidence: confidence || 'N/A',
       healthScore,
       treatments: {
         organic: organicTreatment,
         inorganic: inorganicTreatment,
         chemical: chemicalTreatment
-      }
-    });
+      },
+      scannedAt: new Date().toISOString()
+    };
 
-    await scan.save();
-    res.status(201).json({ success: true, data: scan });
+    const history = getHistoryData();
+    history.push(newScan);
+    saveHistoryData(history);
+
+    res.status(201).json({ success: true, data: newScan });
   } catch (error) {
-    console.error('Error saving scan history (DB might be down):', error.message);
-    // Fail gracefully so the frontend doesn't break
-    res.status(200).json({ success: false, error: 'Database disconnected, could not save scan.' });
+    console.error('Error saving scan history to local file:', error.message);
+    res.status(200).json({ success: false, error: 'Could not save scan.' });
   }
 };
 
 // Get past 1 month of history
 exports.getHistory = async (req, res, next) => {
   try {
+    const history = getHistoryData();
+    
     const oneMonthAgo = new Date();
     oneMonthAgo.setDate(oneMonthAgo.getDate() - 30);
 
-    const history = await ScanHistory.find({
-      userId: 'guest-user',
-      scannedAt: { $gte: oneMonthAgo }
-    }).sort({ scannedAt: 1 }); // Oldest to newest for graphs
+    const recentHistory = history
+      .filter(scan => new Date(scan.scannedAt) >= oneMonthAgo)
+      .sort((a, b) => new Date(a.scannedAt) - new Date(b.scannedAt)); // Oldest to newest
 
-    res.status(200).json({ success: true, data: history });
+    res.status(200).json({ success: true, data: recentHistory });
   } catch (error) {
-    console.error('Error fetching history (DB might be down):', error.message);
-    res.status(200).json({ success: true, data: [] }); // Return empty array on failure
+    console.error('Error fetching history:', error.message);
+    res.status(200).json({ success: true, data: [] }); 
   }
 };
 
 // Get AI Prediction (Before and After Analysis)
 exports.getPrediction = async (req, res, next) => {
   try {
+    const history = getHistoryData();
+    
     const oneMonthAgo = new Date();
     oneMonthAgo.setDate(oneMonthAgo.getDate() - 30);
 
-    // Get the oldest and newest scans from the last 30 days
-    const oldestScan = await ScanHistory.findOne({
-      userId: 'guest-user',
-      scannedAt: { $gte: oneMonthAgo }
-    }).sort({ scannedAt: 1 });
+    const recentHistory = history
+      .filter(scan => new Date(scan.scannedAt) >= oneMonthAgo)
+      .sort((a, b) => new Date(a.scannedAt) - new Date(b.scannedAt));
 
-    const newestScan = await ScanHistory.findOne({
-      userId: 'guest-user',
-      scannedAt: { $gte: oneMonthAgo }
-    }).sort({ scannedAt: -1 });
-
-    if (!oldestScan || !newestScan || oldestScan._id.toString() === newestScan._id.toString()) {
+    if (recentHistory.length < 2) {
       return res.status(200).json({ 
         success: true, 
         message: 'Not enough data for before-and-after analysis. Please perform more scans over time.',
         data: null 
       });
     }
+
+    const oldestScan = recentHistory[0];
+    const newestScan = recentHistory[recentHistory.length - 1];
 
     // Call Groq AI for predictive analysis
     const prompt = `You are an expert AI Agronomist. 
@@ -110,7 +146,7 @@ Respond ONLY with a valid JSON object matching this schema, no markdown blocks, 
     console.error('Error generating AI prediction:', error.message);
     res.status(200).json({ 
       success: false, 
-      message: 'Failed to connect to AI or Database.',
+      message: 'Failed to connect to AI.',
       data: null
     });
   }
