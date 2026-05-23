@@ -133,13 +133,17 @@ Respond ONLY with a valid JSON object matching this schema, no markdown blocks, 
 
     const completion = await groqService.groq.chat.completions.create({
       messages: [{ role: 'user', content: prompt }],
-      model: 'meta-llama/llama-4-scout-17b-16e-instruct',
+      model: 'llama3-8b-8192',
       temperature: 0.2,
       max_tokens: 500,
     });
 
     const aiResponseText = completion.choices[0]?.message?.content || '{}';
     const parsedData = groqService.extractJSON(aiResponseText);
+
+    if (!parsedData) {
+      throw new Error(`AI returned invalid format. Raw response: ${aiResponseText}`);
+    }
 
     res.status(200).json({ success: true, data: parsedData });
   } catch (error) {
