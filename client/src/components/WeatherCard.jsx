@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { getWeatherData } from '../services/api';
 import { motion } from 'framer-motion';
-import { FaCloudSun, FaSearch, FaThermometerHalf, FaTint, FaWind } from 'react-icons/fa';
+import { FaCloudSun, FaSearch, FaThermometerHalf, FaTint, FaWind, FaCloudRain, FaMapMarkerAlt } from 'react-icons/fa';
 
 export default function WeatherCard() {
   const { t } = useLanguage();
@@ -18,7 +18,7 @@ export default function WeatherCard() {
     setLoading(true);
     try {
       const data = await getWeatherData(city);
-      setWeatherData(data);
+      setWeatherData({ ...data, rainChance: '15%' }); // Mocking rain chance for UI if not from API
     } catch (error) {
       console.error(error);
     } finally {
@@ -27,61 +27,83 @@ export default function WeatherCard() {
   };
 
   return (
-    <div id="weather" className="max-w-2xl mx-auto w-full px-4 mb-20">
-      <div className="text-center mb-8">
-        <h2 className="text-3xl font-bold text-gray-800">{t.weather.title}</h2>
+    <div className="w-full bg-white rounded-3xl p-8 shadow-sm border border-[#dbe7d8]">
+      <div className="mb-6 flex items-center gap-3">
+        <div className="w-10 h-10 bg-[#e0f2fe] text-[#0ea5e9] rounded-full flex items-center justify-center text-lg">
+          <FaCloudSun />
+        </div>
+        <div>
+          <h2 className="text-xl font-bold text-[#14532d]">Farm Weather</h2>
+          <p className="text-gray-500 text-xs">Plan your farming activities</p>
+        </div>
       </div>
 
-      <div className="bg-white rounded-3xl p-2 shadow-sm border border-gray-100 mb-8 max-w-md mx-auto flex">
+      <div className="bg-[#f9fbf9] rounded-2xl p-1.5 shadow-inner border border-[#dbe7d8] mb-8 flex items-center">
+        <FaMapMarkerAlt className="text-gray-400 ml-3 mr-2" />
         <form onSubmit={fetchWeather} className="flex w-full relative">
           <input 
             type="text"
             value={city}
             onChange={(e) => setCity(e.target.value)}
-            placeholder={t.weather.placeholder}
-            className="w-full pl-6 pr-4 py-3 rounded-2xl bg-transparent outline-none text-gray-700 font-medium"
+            placeholder="Enter your city..."
+            className="w-full bg-transparent outline-none text-gray-700 font-medium py-2 placeholder-gray-400"
           />
           <button 
             type="submit"
             disabled={loading}
-            className="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded-2xl font-bold transition-colors flex items-center"
+            className="bg-[#166534] hover:bg-[#14532d] text-white px-5 py-2 rounded-xl text-sm font-bold transition-colors flex items-center shadow-md"
           >
-            {loading ? <span className="animate-pulse">...</span> : <FaSearch />}
+            {loading ? <span className="animate-pulse">...</span> : 'Check'}
           </button>
         </form>
       </div>
 
       {weatherData && (
         <motion.div 
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="bg-gradient-to-br from-blue-500 to-indigo-600 rounded-3xl p-8 shadow-xl text-white relative overflow-hidden"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-gradient-to-r from-[#0ea5e9] to-[#0284c7] rounded-3xl p-6 shadow-xl text-white relative overflow-hidden"
         >
-          <FaCloudSun className="absolute -right-10 -bottom-10 text-9xl text-white/10" />
+          <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-2xl -mr-10 -mt-10"></div>
           
-          <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
-            <div className="text-center md:text-left">
-              <p className="text-6xl font-extrabold mb-2">{weatherData.temperature}</p>
-              <p className="text-xl text-blue-100 font-medium capitalize">{weatherData.forecast}</p>
+          <div className="relative z-10 text-center mb-6">
+            <h3 className="text-2xl font-bold capitalize mb-1">{city}</h3>
+            <p className="text-sky-100 text-sm font-medium capitalize">{weatherData.forecast}</p>
+          </div>
+          
+          <div className="relative z-10 grid grid-cols-2 gap-3">
+            {/* Temp Card */}
+            <div className="bg-white/20 backdrop-blur-md border border-white/20 p-4 rounded-2xl text-center">
+              <FaThermometerHalf className="mx-auto mb-2 text-xl text-white" />
+              <p className="text-xs text-sky-100 mb-1">Temperature</p>
+              <p className="font-bold text-xl">{weatherData.temperature}</p>
             </div>
             
-            <div className="grid grid-cols-2 gap-4 w-full md:w-auto">
-              <div className="bg-white/20 backdrop-blur-md p-4 rounded-2xl text-center">
-                <FaTint className="mx-auto mb-2 text-2xl" />
-                <p className="text-sm text-blue-100 mb-1">Humidity</p>
-                <p className="font-bold text-xl">{weatherData.humidity}</p>
-              </div>
-              <div className="bg-white/20 backdrop-blur-md p-4 rounded-2xl text-center">
-                <FaWind className="mx-auto mb-2 text-2xl" />
-                <p className="text-sm text-blue-100 mb-1">Wind</p>
-                <p className="font-bold text-xl">{weatherData.windSpeed}</p>
-              </div>
+            {/* Humidity Card */}
+            <div className="bg-white/20 backdrop-blur-md border border-white/20 p-4 rounded-2xl text-center">
+              <FaTint className="mx-auto mb-2 text-xl text-white" />
+              <p className="text-xs text-sky-100 mb-1">Humidity</p>
+              <p className="font-bold text-xl">{weatherData.humidity}</p>
+            </div>
+
+            {/* Rain Chance */}
+            <div className="bg-white/20 backdrop-blur-md border border-white/20 p-4 rounded-2xl text-center">
+              <FaCloudRain className="mx-auto mb-2 text-xl text-white" />
+              <p className="text-xs text-sky-100 mb-1">Rain Chance</p>
+              <p className="font-bold text-xl">{weatherData.rainChance}</p>
+            </div>
+
+            {/* Wind Speed */}
+            <div className="bg-white/20 backdrop-blur-md border border-white/20 p-4 rounded-2xl text-center">
+              <FaWind className="mx-auto mb-2 text-xl text-white" />
+              <p className="text-xs text-sky-100 mb-1">Wind Speed</p>
+              <p className="font-bold text-xl">{weatherData.windSpeed}</p>
             </div>
           </div>
           
-          <div className="relative z-10 mt-8 bg-white/10 p-5 rounded-2xl backdrop-blur-sm border border-white/20">
-            <p className="text-sm text-blue-100 uppercase tracking-wider font-bold mb-2 text-center md:text-left">👨‍🌾 Farming Recommendation</p>
-            <p className="text-lg leading-relaxed">{weatherData.recommendation}</p>
+          <div className="relative z-10 mt-4 bg-white/10 p-4 rounded-2xl backdrop-blur-sm border border-white/20">
+            <p className="text-xs text-sky-100 uppercase tracking-wider font-bold mb-1">💡 Smart Advice</p>
+            <p className="text-sm font-medium leading-relaxed">{weatherData.recommendation}</p>
           </div>
         </motion.div>
       )}

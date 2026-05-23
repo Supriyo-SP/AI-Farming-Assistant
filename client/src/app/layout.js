@@ -1,5 +1,7 @@
 import { LanguageProvider } from '../context/LanguageContext';
 import './globals.css';
+import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
 
 export const metadata = {
   title: 'AI Farming Assistant',
@@ -12,9 +14,13 @@ export default function RootLayout({ children }) {
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
       </head>
-      <body>
+      <body className="flex flex-col min-h-screen">
         <LanguageProvider>
-          {children}
+          <Navbar />
+          <main className="flex-grow">
+            {children}
+          </main>
+          <Footer />
         </LanguageProvider>
       </body>
     </html>
