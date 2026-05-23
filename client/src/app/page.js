@@ -3,31 +3,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { ScanLine, Sparkles, Cloud, Leaf, Camera, Bot, Pill, CloudSun, ShieldCheck, Languages, Smartphone, Zap, Award, HeartHandshake, BookOpen } from "lucide-react";
 
-// Mock useTranslation
-const useTranslation = () => {
-  return {
-    t: (key) => {
-      const texts = {
-        "hero_badge": "AI-Powered Farming",
-        "hero_title_part1": "Smart AI Farming",
-        "hero_title_part2": "Assistant",
-        "hero_desc": "Detect crop diseases using AI, get treatment suggestions and weather-based farming advice instantly.",
-        "scan_crop_btn": "Scan Your Crop",
-        "learn_more_btn": "Learn More",
-        "how_it_works": "How It Works",
-        "how_it_works_desc": "Get expert farming advice in four simple steps.",
-        "everything_you_need": "Powerful Features",
-        "everything_you_need_desc": "Everything you need to manage your farm efficiently and increase yields.",
-        "why_choose_us": "Why Choose Us",
-        "why_choose_us_desc": "Join thousands of farmers improving their yield.",
-        "ready_to_scan": "Ready to Scan Your Crop?",
-        "ready_to_scan_desc": "Get instant AI-powered diagnosis and grow smarter today.",
-        "start_ai_scan": "Start AI Scan"
-      };
-      return texts[key] || key;
-    }
-  }
-};
+import { useLanguage } from '../context/LanguageContext';
 
 // Mock useAuth
 const useAuth = () => {
@@ -40,7 +16,7 @@ const useAuth = () => {
 const leafImage = "/leaf.jpeg";
 
 export default function Home() {
-  const { t } = useTranslation();
+  const { t } = useLanguage();
   const { isAuthenticated, setAuthModalOpen } = useAuth();
   return (
     <>

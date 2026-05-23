@@ -26,6 +26,36 @@ export default function WeatherCard() {
     }
   };
 
+  const handleDetectLocation = () => {
+    if (!navigator.geolocation) {
+      alert("Geolocation is not supported by your browser.");
+      return;
+    }
+
+    setLoading(true);
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        try {
+          const lat = position.coords.latitude;
+          const lon = position.coords.longitude;
+          const data = await getWeatherData(null, lat, lon);
+          if (data.city) setCity(data.city);
+          setWeatherData({ ...data, rainChance: '15%' });
+        } catch (error) {
+          console.error(error);
+          alert("Failed to fetch weather for your location.");
+        } finally {
+          setLoading(false);
+        }
+      },
+      (error) => {
+        console.error(error);
+        alert("Unable to retrieve your location. Please check your browser permissions.");
+        setLoading(false);
+      }
+    );
+  };
+
   return (
     <div className="w-full bg-white rounded-3xl p-8 shadow-sm border border-[#dbe7d8]">
       <div className="mb-6 flex items-center gap-3">
@@ -38,8 +68,8 @@ export default function WeatherCard() {
         </div>
       </div>
 
-      <div className="bg-[#f9fbf9] rounded-2xl p-1.5 shadow-inner border border-[#dbe7d8] mb-8 flex items-center">
-        <FaMapMarkerAlt className="text-gray-400 ml-3 mr-2" />
+      <div className="bg-[#f9fbf9] rounded-2xl p-1.5 shadow-inner border border-[#dbe7d8] mb-3 flex items-center">
+        <FaSearch className="text-gray-400 ml-3 mr-2" />
         <form onSubmit={fetchWeather} className="flex w-full relative">
           <input 
             type="text"
@@ -57,6 +87,14 @@ export default function WeatherCard() {
           </button>
         </form>
       </div>
+
+      <button 
+        onClick={handleDetectLocation}
+        disabled={loading}
+        className="w-full mb-8 flex items-center justify-center gap-2 bg-[#e0f2fe] text-[#0ea5e9] hover:bg-[#bae6fd] py-2.5 rounded-xl text-sm font-bold transition-colors"
+      >
+        <FaMapMarkerAlt /> Detect Current Location
+      </button>
 
       {weatherData && (
         <motion.div 

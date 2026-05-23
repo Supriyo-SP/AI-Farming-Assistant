@@ -4,10 +4,12 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { FaLeaf, FaGlobe, FaUser } from 'react-icons/fa';
 import { motion } from 'framer-motion';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function Navbar() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
+  const { lang, changeLanguage, t } = useLanguage();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -19,9 +21,10 @@ export default function Navbar() {
   }, []);
 
   const navLinks = [
-    { name: 'Home', path: '/' },
-    { name: 'Scan Crop', path: '/scan' },
-    { name: 'Contact', path: '/contact' },
+    { name: t('navbar_home') || 'Home', path: '/' },
+    { name: t('navbar_diagnose') || 'Scan Crop', path: '/scan' },
+    { name: t('navbar_dashboard') || 'Dashboard', path: '/dashboard' },
+    { name: t('navbar_contact') || 'Contact', path: '/contact' },
   ];
 
   return (
@@ -38,7 +41,7 @@ export default function Navbar() {
             <FaLeaf className="text-xl" />
           </div>
           <span className="font-bold text-xl tracking-tight text-[#14532d] hidden sm:block">
-            AI Farm Assistant
+            {t('navbar_title') || 'AI Farm Assistant'}
           </span>
         </Link>
 
@@ -69,17 +72,29 @@ export default function Navbar() {
 
         {/* Right: Actions */}
         <div className="flex items-center gap-3">
-          <button className="flex items-center gap-2 px-3 py-2 rounded-full hover:bg-gray-100 transition-colors text-gray-600 text-sm font-medium">
-            <FaGlobe />
-            <span className="hidden sm:inline">EN</span>
-          </button>
-          <div className="w-px h-6 bg-gray-200 mx-1"></div>
-          <button className="flex items-center gap-2 pl-2 pr-4 py-1.5 rounded-full bg-[#f3f8f2] border border-[#dbe7d8] hover:border-[#166534] transition-all text-[#166534]">
-            <div className="bg-white p-1.5 rounded-full shadow-sm">
-              <FaUser className="text-[#166534]" />
-            </div>
-            <span className="text-sm font-medium hidden sm:inline">Profile</span>
-          </button>
+          <div className="relative flex items-center bg-gray-50 rounded-full px-2 py-1 border border-gray-200 hover:border-gray-300 transition-colors">
+            <FaGlobe className="text-gray-500 ml-2" />
+            <select 
+              value={lang}
+              onChange={(e) => changeLanguage(e.target.value)}
+              className="bg-transparent text-gray-700 text-sm font-medium py-1 px-2 outline-none appearance-none cursor-pointer pr-4"
+              style={{ minWidth: '100px' }}
+            >
+              <option value="en">English</option>
+              <option value="hi">हिंदी (Hindi)</option>
+              <option value="bn">বাংলা (Bengali)</option>
+              <option value="te">తెలుగు (Telugu)</option>
+              <option value="mr">मराठी (Marathi)</option>
+              <option value="ta">தமிழ் (Tamil)</option>
+              <option value="gu">ગુજરાતી (Gujarati)</option>
+              <option value="ur">اردو (Urdu)</option>
+              <option value="kn">ಕನ್ನಡ (Kannada)</option>
+              <option value="or">ଓଡ଼ିଆ (Odia)</option>
+              <option value="ml">മലയാളം (Malayalam)</option>
+              <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+              <option value="as">অসমীয়া (Assamese)</option>
+            </select>
+          </div>
         </div>
       </div>
     </nav>
