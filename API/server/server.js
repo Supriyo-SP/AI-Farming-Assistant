@@ -4,13 +4,8 @@ const dotenv = require('dotenv');
 const aiRoutes = require('./routes/aiRoutes');
 const weatherRoutes = require('./routes/weatherRoutes');
 const historyRoutes = require('./routes/historyRoutes');
-const connectDB = require('./config/db');
-
 // Load environment variables
 dotenv.config();
-
-// Connect Database
-connectDB();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
