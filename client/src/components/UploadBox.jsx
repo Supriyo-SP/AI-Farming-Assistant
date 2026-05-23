@@ -4,7 +4,9 @@ import { useLanguage } from '../context/LanguageContext';
 import { FaCloudUploadAlt, FaTimes, FaCamera } from 'react-icons/fa';
 import { motion } from 'framer-motion';
 
-export default function UploadBox({ onUpload, isLoading }) {
+import { useEffect } from 'react';
+
+export default function UploadBox({ onUpload, isLoading, resetTrigger = null }) {
   const { t } = useLanguage();
   const [dragActive, setDragActive] = useState(false);
   const [previewUrl, setPreviewUrl] = useState(null);
@@ -47,6 +49,13 @@ export default function UploadBox({ onUpload, isLoading }) {
     setFile(null);
     setPreviewUrl(null);
   };
+
+  // Clear file/preview when parent signals a reset (e.g., analysis completed)
+  useEffect(() => {
+    if (resetTrigger) {
+      clearFile();
+    }
+  }, [resetTrigger]);
 
   const submitUpload = () => {
     if (file) {

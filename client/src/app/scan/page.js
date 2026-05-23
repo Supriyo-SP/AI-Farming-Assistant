@@ -73,7 +73,7 @@ export default function ScanPage() {
 
         {/* 📤 UPLOAD SECTION */}
         <div className="max-w-3xl mx-auto w-full">
-           <UploadBox onUpload={handleUpload} isLoading={isLoading} />
+          <UploadBox onUpload={handleUpload} isLoading={isLoading} resetTrigger={analysisResult} />
         </div>
 
         {/* 📊 RESULTS SECTION */}
