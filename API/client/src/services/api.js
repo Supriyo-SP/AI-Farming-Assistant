@@ -5,12 +5,9 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 export const diagnoseCrop = async (imageFile) => {
   const formData = new FormData();
   formData.append('image', imageFile);
-
-  const response = await axios.post(`${API_URL}/diagnose`, formData, {
-    headers: {
-      'Content-Type': 'multipart/form-data'
-    }
-  });
+  // Do not set the Content-Type header manually in the browser;
+  // let the browser add the proper multipart boundary.
+  const response = await axios.post(`${API_URL}/diagnose`, formData);
   return response.data;
 };
 
