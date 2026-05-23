@@ -29,6 +29,7 @@ exports.diagnoseCrop = async (req, res, next) => {
       severity: visionAnalysis.severity,
       description: visionAnalysis.description,
       organicTreatment: treatmentPlan.organicTreatment,
+      inorganicTreatment: treatmentPlan.inorganicTreatment,
       chemicalTreatment: treatmentPlan.chemicalTreatment,
       dosage: treatmentPlan.dosage,
       prevention: treatmentPlan.prevention

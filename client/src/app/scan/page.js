@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import UploadBox from '../../components/UploadBox';
 import WeatherCard from '../../components/WeatherCard';
 import { DiseaseCard, TreatmentCard } from '../../components/DiseaseCards';
-import { diagnoseCrop } from '../../services/api';
+import { diagnoseCrop, saveScanHistory } from '../../services/api';
 import { swalAlert } from '../../utils/swalConfig';
 import { FaLeaf, FaDownload, FaSave, FaRedo } from 'react-icons/fa';
 
@@ -22,6 +22,20 @@ export default function ScanPage() {
       swalAlert.close();
       swalAlert.success('Analysis Complete', 'We have diagnosed the issue and generated a treatment plan.');
       
+      // Save to history in background
+      try {
+        await saveScanHistory({
+          disease: result.disease,
+          severity: result.severity,
+          confidence: result.confidence,
+          organicTreatment: result.organicTreatment,
+          inorganicTreatment: result.inorganicTreatment,
+          chemicalTreatment: result.chemicalTreatment
+        });
+      } catch (e) {
+        console.error("Failed to save scan history", e);
+      }
+
       setTimeout(() => {
         document.getElementById('results-section')?.scrollIntoView({ behavior: 'smooth' });
       }, 500);
@@ -57,14 +71,9 @@ export default function ScanPage() {
           </p>
         </div>
 
-        {/* 📤 UPLOAD & WEATHER GRID */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-          <div className="lg:col-span-2">
-             <UploadBox onUpload={handleUpload} isLoading={isLoading} />
-          </div>
-          <div className="lg:col-span-1">
-             <WeatherCard />
-          </div>
+        {/* 📤 UPLOAD SECTION */}
+        <div className="max-w-3xl mx-auto w-full">
+           <UploadBox onUpload={handleUpload} isLoading={isLoading} />
         </div>
 
         {/* 📊 RESULTS SECTION */}
@@ -79,8 +88,11 @@ export default function ScanPage() {
               <h2 className="text-3xl font-bold text-[#14532d]">Diagnosis Results</h2>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              <DiseaseCard data={analysisResult} />
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+              <div className="space-y-8">
+                <DiseaseCard data={analysisResult} />
+                <WeatherCard />
+              </div>
               <TreatmentCard data={analysisResult} />
             </div>
 

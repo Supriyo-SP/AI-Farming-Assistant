@@ -2,13 +2,18 @@ const weatherService = require('../services/weatherService');
 
 exports.getWeather = async (req, res, next) => {
   try {
-    const { city } = req.query;
+    const { city, lat, lon } = req.query;
     
-    if (!city) {
-      return res.status(400).json({ error: 'City parameter is required.' });
+    if (!city && (!lat || !lon)) {
+      return res.status(400).json({ error: 'City or coordinates (lat, lon) are required.' });
     }
 
-    const weatherData = await weatherService.getWeatherData(city);
+    let weatherData;
+    if (lat && lon) {
+      weatherData = await weatherService.getWeatherDataByCoords(lat, lon);
+    } else {
+      weatherData = await weatherService.getWeatherData(city);
+    }
     
     res.status(200).json(weatherData);
   } catch (error) {
